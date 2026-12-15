@@ -306,7 +306,7 @@ let MF=[];
 const czf=(a,f)=>{const o=[];for(let i=0;i<a.length;){let j=i;while(j<a.length&&a[j]==a[i]&&!!f[j]==!!f[i])j++;o.push(a[i]+(j-i>1?"*"+(j-i):"")+(f[i]?"e":""));i=j}return o.join("+")};
 const cz=a=>{const o=[];for(let i=0;i<a.length;){let j=i;while(j<a.length&&a[j]==a[i])j++;o.push(j-i>1?a[i]+"*"+(j-i):""+a[i]);i=j}return o.join("+")};
 
-const Z=(l,t,parts,v,sv,fx)=>{const m=[],el=[];parts.forEach(q=>{for(let i=0;i<q[1];i++){m.push(q[0]);el.push(q[2]?1:0)}});return{l,t,m,el,v,sv,fx}};
+const Z=(l,t,parts,v,sv,fx,ns)=>{const m=[],el=[];parts.forEach(q=>{for(let i=0;i<q[1];i++){m.push(q[0]);el.push(q[2]?1:0)}});return{l,t,m,el,v,sv,fx,ns}};
 const E=(g,n,pa,ma,k)=>({g,n,pa,ma,k});
 const ELM=(a,b,v)=>Z(a,"m",[[b,1,1]],v);
 const EN=[
@@ -409,7 +409,7 @@ E("13章","ジャバウォック",1764,1764,[Z("ふみつぶす（物理攻撃�
 E("13章","ヴラディスラウス",2735,2735,[Z("無為の刀","p",[[1,1]],9),Z("生者必滅（物理＆魔法・物理攻撃力で計算）","b",[[2,1]],19),Z("風の追加攻撃（生者必滅2～3回目：風1ヒット）","m",[[.1,1,1]],9),Z("風の追加攻撃（生者必滅4回目以降：風2ヒット）","m",[[.1,2,1]],9)]),
 E("13章","決戦騎ティアマット（飛行形態）",700,0,[Z("アイスグレネード","p",[[.15,5,1]],9),Z("テイルクラッシュ","p",[[.8,1]],9),Z("強襲降下","p",[[1,1]],9)]),
 E("13章","決戦騎ティアマット（地上形態）",700,0,[Z("ピンポイントレイ","p",[[.5,6]],9),Z("ビームレイン","p",[[.4,2]],9),Z("フォトンブラスター","p",[[.4,10]],9),Z("攻勢機動","p",[[1,1]],9)]),
-E("13章","バルトアンデルス（3回目）本体",840,840,[Z("アルテマ","m",[[0.1,1],[5.0,1]],98)]),
+E("13章","バルトアンデルス（3回目）本体",840,840,[Z("アルテマ（シェル無効）","m",[[0.1,1],[5.0,1]],98,null,0,1)]),
 E("13章","バルトアンデルス（3回目）パーツ",525,525,[Z("レーザー（物理）","p",[[1.5,3]],29),Z("レーザー（魔法）","m",[[1.5,3]],29)]),
 E("13章","オーファン第1形態（陽モード）",1367,5470,[Z("鉄槌","p",[[1,1]],14),Z("レクイエム","p",[[2.7,1]],49),Z("殺戮のエディプス（物理攻撃力で計算）","m",[[.5,1]],0,1367)]),
 E("13章","オーファン第1形態（陰モード）",1367,1163,[Z("搾取のエレクトラ","m",[[1,1]],14),Z("黒ルイン","m",[[1,1]],9)]),
@@ -424,8 +424,8 @@ function enRenderD(){const sel=$("en"),keep=sel.value,q=($("enQ").value||"").tri
 enRenderD();
 $("enQ").addEventListener("input",()=>{enRenderD();const sel=$("en"),first=[...sel.options].find(o=>+o.value>=0);if($("enQ").value.trim()&&first&&sel.value==="-1"){sel.value=first.value;sel.dispatchEvent(new Event("input"))}});
 function applyEnemy(){const e=EN[+$("en").value];if(!e)return;const k=e.k[+$("es").value];if(!k)return;
- $("type").value=k.t;$("stat").value=k.sv!=null?k.sv:(k.t=="m"?e.ma:e.pa);$("multi").value=czf(k.m,k.el);$("vr").value=k.v;$("hits").value=k.m.length;$("xa").checked=false;FXon=!!k.fx}
-let FXon=false;["type","stat","multi","vr","hits"].forEach(i=>$(i).addEventListener("input",()=>{FXon=false}));
+ $("type").value=k.t;$("stat").value=k.sv!=null?k.sv:(k.t=="m"?e.ma:e.pa);$("multi").value=czf(k.m,k.el);$("vr").value=k.v;$("hits").value=k.m.length;$("xa").checked=false;FXon=!!k.fx;NSon=!!k.ns}
+let FXon=false,NSon=false;["type","stat","multi","vr","hits"].forEach(i=>$(i).addEventListener("input",()=>{FXon=false;NSon=false}));
 $("en").addEventListener("input",()=>{const e=EN[+$("en").value];$("es").innerHTML="";if(e)e.k.forEach((k,j)=>$("es").add(new Option(k.l,j)));applyEnemy()});
 $("es").addEventListener("input",applyEnemy);
 let wasSm=false,limPrev=false;
@@ -477,7 +477,7 @@ function run(low,mm,el,pen,ix){
  if(mode=="A"){let e=$("re").value;const ig=$("ig").checked;const w=$("wk").checked;if(w)e=ES[Math.min(5,ES.indexOf(e)+1)];if(!el)e="1";else if(pen&&["a","0","0.1","0.5"].includes(e))e="1";const T=v=>parseFloat(v);let tm=1;if(uP)tm*=(ig?1:T($("rt").value))+($("dep").checked?.89:0);if(uM)tm*=(ig?1:T($("rt2").value))+($("des").checked?.89:0);R=e=="a"?-tm:tm*parseFloat(e);if(PR[$("pre").value].dj)R=(T($("rt").value)==2||T($("rt2").value)==2?2:1)*(e=="2"?2:1)*($("dep").checked||$("des").checked?1.89:1)}
  else{let tm=1;if(uP)tm*=1-cl("pt")/100+($("dep").checked?.89:0);if(uM)tm*=1-cl("pt2")/100+($("des").checked?.89:0);let em=el?(1-cl("pe")/100)*($("bar").checked?.5:1):1;R=tm*em}
  d*=R;S.push(["8 耐性 ×"+R.toFixed(3),d]);
- const DJ=mode=="A"&&PR[$("pre").value].dj;const D=(uP&&!DJ?parseFloat($("pro").value):1)*(uM&&!DJ?parseFloat($("sh").value):1)*(mode=="D"&&$("dw").checked?.75:1)*(mode=="D"?parseFloat($("cs").value):1);d*=D;S.push(["9 状態軽減 ×"+D.toFixed(3),d]);
+ const DJ=mode=="A"&&PR[$("pre").value].dj;const NS=mode=="D"&&NSon;const D=(uP&&!DJ?parseFloat($("pro").value):1)*(uM&&!DJ&&!NS?parseFloat($("sh").value):1)*(mode=="D"&&$("dw").checked?.75:1)*(mode=="D"?parseFloat($("cs").value):1);d*=D;S.push(["9 状態軽減 ×"+D.toFixed(3)+(NS&&$("sh").value!="1"?"（この技はシェル無効）":""),d]);
  if(mode=="A"&&$("tgG").checked&&!$("tgGL").classList.contains("hide")){d*=0.1;S.push(["9 ガード中 ×0.1",d])}
  const E=Math.max(0,1-((1-senv())+gdv()/100));d*=E;if(mode=="D")S.push(["10 ガード/ロール軽減 ×"+E.toFixed(3),d]);
  const fwOff=$("tg").value=="t";d*=mode=="D"&&!fwOff?parseFloat($("fw").value):1;if(mode=="D")S.push(["11 エリアバリア"+(fwOff&&$("fw").value!="1"?"（狙われた本人には効かない）":""),d]);
